@@ -1,0 +1,228 @@
+{
+  "entities": {
+    "UserPreference": {
+      "title": "UserPreference",
+      "description": "Preferences and window layouts of a user",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Authentication user ID"
+        },
+        "wallpaper": {
+          "type": "string",
+          "description": "Desktop wallpaper selection"
+        },
+        "windowPositions": {
+          "type": "object",
+          "description": "Window positions and states indexed by window ID"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of the last preference update"
+        }
+      },
+      "required": [
+        "userId",
+        "updatedAt"
+      ]
+    },
+    "KeepNote": {
+      "title": "KeepNote",
+      "description": "A Google Keep style note document",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "updatedAt"
+      ]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "A Google Calendar style event",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "startTime": {
+          "type": "string"
+        },
+        "endTime": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "date"
+      ]
+    },
+    "GoogleDoc": {
+      "title": "GoogleDoc",
+      "description": "A Google Docs style document",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "updatedAt"
+      ]
+    },
+    "GoogleSheet": {
+      "title": "GoogleSheet",
+      "description": "A Google Sheets style spreadsheet",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "updatedAt"
+      ]
+    },
+    "GoogleSlide": {
+      "title": "GoogleSlide",
+      "description": "A Google Slides style presentation",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "slides": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "updatedAt"
+      ]
+    },
+    "DriveItem": {
+      "title": "DriveItem",
+      "description": "A Google Drive file or folder",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "type",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "user_preferences/{userId}": {
+      "schema": "UserPreference",
+      "description": "User desktop preferences"
+    },
+    "keep_notes/{noteId}": {
+      "schema": "KeepNote",
+      "description": "Google Keep notes collection"
+    },
+    "calendar_events/{eventId}": {
+      "schema": "CalendarEvent",
+      "description": "Google Calendar events collection"
+    },
+    "google_docs/{docId}": {
+      "schema": "GoogleDoc",
+      "description": "Google Docs collection"
+    },
+    "google_sheets/{sheetId}": {
+      "schema": "GoogleSheet",
+      "description": "Google Sheets collection"
+    },
+    "google_slides/{slideId}": {
+      "schema": "GoogleSlide",
+      "description": "Google Slides collection"
+    },
+    "drive_items/{itemId}": {
+      "schema": "DriveItem",
+      "description": "Google Drive files and folders"
+    }
+  }
+}

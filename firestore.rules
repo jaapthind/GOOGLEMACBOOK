@@ -1,0 +1,131 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation Blueprint for UserPreference
+    function isValidUserPreference(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.updatedAt == request.time &&
+             (data.keys().hasAll(['userId', 'updatedAt']) && data.keys().size() <= 5) &&
+             (!data.keys().hasAny(['wallpaper']) || (data.wallpaper is string && data.wallpaper.size() <= 128)) &&
+             (!data.keys().hasAny(['theme']) || (data.theme is string && data.theme.size() <= 16)) &&
+             (!data.keys().hasAny(['windowPositions']) || data.windowPositions is map);
+    }
+
+    function isValidKeepNote(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.title is string && data.title.size() <= 200;
+    }
+
+    function isValidCalendarEvent(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.title is string && data.title.size() <= 200;
+    }
+
+    function isValidGoogleDoc(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.title is string && data.title.size() <= 200;
+    }
+
+    function isValidGoogleSheet(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.title is string && data.title.size() <= 200;
+    }
+
+    function isValidGoogleSlide(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.title is string && data.title.size() <= 200;
+    }
+
+    function isValidDriveItem(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.name is string && data.name.size() <= 200;
+    }
+
+    // Rules for user_preferences
+    match /user_preferences/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserPreference(incoming());
+      allow update: if isOwner(userId) && isValidUserPreference(incoming()) && (
+        incoming().userId == existing().userId
+      );
+      allow delete: if isOwner(userId);
+    }
+
+    // Rules for keep_notes
+    match /keep_notes/{noteId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidKeepNote(incoming());
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && isValidKeepNote(incoming());
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Rules for calendar_events
+    match /calendar_events/{eventId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidCalendarEvent(incoming());
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && isValidCalendarEvent(incoming());
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Rules for google_docs
+    match /google_docs/{docId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidGoogleDoc(incoming());
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && isValidGoogleDoc(incoming());
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Rules for google_sheets
+    match /google_sheets/{sheetId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidGoogleSheet(incoming());
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && isValidGoogleSheet(incoming());
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Rules for google_slides
+    match /google_slides/{slideId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidGoogleSlide(incoming());
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && isValidGoogleSlide(incoming());
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Rules for drive_items
+    match /drive_items/{itemId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidDriveItem(incoming());
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && isValidDriveItem(incoming());
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}
